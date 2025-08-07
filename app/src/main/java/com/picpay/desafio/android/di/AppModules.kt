@@ -13,10 +13,13 @@ import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
+private const val BASE_URL = "https://609a908e0f5a13001721b74e.mockapi.io/picpay/api/"
+private const val DATABASE_NAME = "picpay_challenge_db"
+
 val networkModule = module {
     single {
         Retrofit.Builder()
-            .baseUrl("https://609a908e0f5a13001721b74e.mockapi.io/picpay/api/")
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
@@ -25,7 +28,7 @@ val networkModule = module {
 
 val databaseModule = module {
     single {
-        Room.databaseBuilder(androidContext(), AppDatabase::class.java, "picpay_challenge_db").build()
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, DATABASE_NAME).build()
     }
     single { get<AppDatabase>().userDao() }
 }
