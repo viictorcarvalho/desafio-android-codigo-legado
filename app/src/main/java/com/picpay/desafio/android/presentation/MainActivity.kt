@@ -7,6 +7,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.picpay.desafio.android.databinding.ActivityMainBinding
 import com.picpay.desafio.android.presentation.adapter.UserListAdapter
 import kotlinx.coroutines.launch
@@ -23,11 +24,20 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupRecyclerView()
+        setupSwipeRefresh()
         observeUiState()
+        observeIsRefreshing()
     }
 
     private fun setupRecyclerView() = binding.apply {
+        recyclerView.layoutManager = LinearLayoutManager(this@MainActivity)
         recyclerView.adapter = adapter
+    }
+
+    private fun setupSwipeRefresh() = binding.apply {
+        swipeRefreshLayout.setOnRefreshListener {
+            viewModel.fetchUsers()
+        }
     }
 
     private fun observeUiState() = binding.apply {
@@ -57,4 +67,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun observeIsRefreshing() = binding.apply {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.isRefreshing.collect { isRefreshing ->
+                    swipeRefreshLayout.isRefreshing = isRefreshing
+                }
+            }
+        }
+    }
+
 }

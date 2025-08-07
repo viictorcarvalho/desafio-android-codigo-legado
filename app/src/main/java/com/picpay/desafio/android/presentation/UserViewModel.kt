@@ -13,6 +13,9 @@ class UserViewModel(private val getUsersUseCase: GetUsersUseCase) : ViewModel() 
     private val _uiState = MutableStateFlow<UserListUiState>(UserListUiState.Loading)
     val uiState: StateFlow<UserListUiState> = _uiState
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing
+
     init {
         observeCachedUsers()
         fetchUsers()
@@ -22,7 +25,8 @@ class UserViewModel(private val getUsersUseCase: GetUsersUseCase) : ViewModel() 
         viewModelScope.launch {
             getUsersUseCase.getCachedUsers()
                 .catch { exception ->
-                    _uiState.value = UserListUiState.Error(exception.message ?: "Erro ao ler o cache")
+                    _uiState.value =
+                        UserListUiState.Error(exception.message ?: "Erro ao ler o cache")
                 }
                 .collect { users ->
                     if (users.isEmpty() && _uiState.value is UserListUiState.Loading) {
@@ -39,7 +43,18 @@ class UserViewModel(private val getUsersUseCase: GetUsersUseCase) : ViewModel() 
             if ((_uiState.value as? UserListUiState.Success)?.users.isNullOrEmpty()) {
                 _uiState.value = UserListUiState.Loading
             }
-            getUsersUseCase.refreshUsers()
+
+            _isRefreshing.value = true
+
+            try {
+                getUsersUseCase.refreshUsers()
+            } catch (e: Exception) {
+                if ((_uiState.value as? UserListUiState.Success)?.users.isNullOrEmpty()) {
+                    _uiState.value = UserListUiState.Error(e.message ?: "Falha ao buscar dados")
+                }
+            } finally {
+                _isRefreshing.value = false
+            }
         }
     }
 }
