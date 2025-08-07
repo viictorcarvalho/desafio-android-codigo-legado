@@ -26,29 +26,29 @@ class MainActivity : AppCompatActivity() {
         observeUiState()
     }
 
-    private fun setupRecyclerView() = with(binding) {
+    private fun setupRecyclerView() = binding.apply {
         recyclerView.adapter = adapter
     }
 
-    private fun observeUiState() {
+    private fun observeUiState() = binding.apply {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is UserListUiState.Loading -> {
-                            binding.userListProgressBar.isVisible = true
-                            binding.recyclerView.isVisible = false
+                            userListProgressBar.isVisible = true
+                            recyclerView.isVisible = false
                         }
 
                         is UserListUiState.Success -> {
-                            binding.userListProgressBar.isVisible = false
-                            binding.recyclerView.isVisible = true
+                            userListProgressBar.isVisible = false
+                            recyclerView.isVisible = true
                             adapter.users = state.users
                         }
 
                         is UserListUiState.Error -> {
-                            binding.userListProgressBar.isVisible = false
-                            binding.recyclerView.isVisible = false
+                            userListProgressBar.isVisible = false
+                            recyclerView.isVisible = false
                             Toast.makeText(this@MainActivity, state.message, Toast.LENGTH_LONG)
                                 .show()
                         }
